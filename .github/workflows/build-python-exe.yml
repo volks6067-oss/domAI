@@ -1,0 +1,37 @@
+name: Build Python EXE
+
+on:
+  push:
+    branches: [ "main", "master" ] # Запускать при пуше в главную ветку
+  workflow_dispatch: # Позволяет запустить сборку вручную кнопкой
+
+jobs:
+  build:
+    runs-on: windows-latest # Запускаем на Windows-сервере
+
+    steps:
+    - name: 1. Скачиваем код из репозитория
+      uses: actions/checkout@v4
+
+    - name: 2. Устанавливаем Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: '3.11' # Если ваш код требует 3.9 или 3.10, поменяйте цифру
+
+    - name: 3. Устанавливаем PyInstaller и зависимости
+      run: |
+        python -m pip install --upgrade pip
+        pip install pyinstaller
+        # Если у вас есть файл requirements.txt, раскомментируйте строку ниже (уберите #)
+        # pip install -r requirements.txt
+
+    - name: 4. Собираем EXE файл
+      # ВАЖНО: Замените main.py на имя вашего скрипта!
+      run: pyinstaller --onefile --noconsole --name MyApp main.py
+
+    - name: 5. Сохраняем готовый EXE
+      uses: actions/upload-artifact@v4
+      with:
+        name: MyPythonApp
+        path: dist/*.exe
+    
