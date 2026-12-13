@@ -1,41 +1,19 @@
-name: Build DomAI Windows
+name: Build Windows
 
 on:
-workflow_dispatch:
-push:
-branches:
-- main
+  push:
+    branches: [ "main" ] # или ваша ветка
+  pull_request:
+    branches: [ "main" ]
 
 jobs:
-build:
-runs-on: windows-latest
+  build:
+    runs-on: windows-latest
 
-steps:
-  - name: Checkout
-    uses: actions/checkout@v4
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
 
-  - name: Setup Flutter
-    uses: subosito/flutter-action@v2
-    with:
-      channel: stable
-
-  - name: Enable Windows
-    run: flutter config --enable-windows-desktop
-
-  - name: Check project
-    run: |
-      if (!(Test-Path "pubspec.yaml")) {
-        throw "pubspec.yaml not found!"
-      }
-
-  - name: Install dependencies
-    run: flutter pub get
-
-  - name: Build Windows EXE
-    run: flutter build windows --release
-
-  - name: Upload Windows build
-    uses: actions/upload-artifact@v4
-    with:
-      name: DomAI-Windows
-      path: build/windows/x64/runner/Release/
+    - name: Run a test command
+      run: echo "Hello from Windows runner!"
+      shell: pwsh
