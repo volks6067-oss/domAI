@@ -1,19 +1,20 @@
-name: Build DomAI for Windows
+name: Build DomAI Windows
 
 on:
 workflow_dispatch:
 push:
-branches: [main]
+branches:
+- main
 
 jobs:
 build:
 runs-on: windows-latest
 
 steps:
-  - name: Download project
+  - name: Checkout
     uses: actions/checkout@v4
 
-  - name: Install Flutter
+  - name: Setup Flutter
     uses: subosito/flutter-action@v2
     with:
       channel: stable
@@ -21,17 +22,20 @@ steps:
   - name: Enable Windows
     run: flutter config --enable-windows-desktop
 
-  - name: Prepare Windows project
-    run: flutter create --platforms=windows .
+  - name: Check project
+    run: |
+      if (!(Test-Path "pubspec.yaml")) {
+        throw "pubspec.yaml not found!"
+      }
 
   - name: Install dependencies
     run: flutter pub get
 
-  - name: Build EXE
+  - name: Build Windows EXE
     run: flutter build windows --release
 
-  - name: Upload EXE files
+  - name: Upload Windows build
     uses: actions/upload-artifact@v4
     with:
-      name: DomAI-Windows-EXE
+      name: DomAI-Windows
       path: build/windows/x64/runner/Release/
