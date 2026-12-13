@@ -1,10 +1,9 @@
-name: Build Windows
+name: Build Windows EXE
 
 on:
   push:
-    branches: [ "main" ] # или ваша ветка
-  pull_request:
     branches: [ "main" ]
+  workflow_dispatch: # Позволяет запускать вручную кнопкой
 
 jobs:
   build:
@@ -14,6 +13,18 @@ jobs:
     - name: Checkout code
       uses: actions/checkout@v4
 
-    - name: Run a test command
-      run: echo "Hello from Windows runner!"
-      shell: pwsh
+    - name: Setup .NET
+      uses: actions/setup-dotnet@v4
+      with:
+        dotnet-version: '8.0.x' # Укажите вашу версию
+
+    - name: Publish EXE
+      # Замените путь на ваш .csproj файл
+      run: dotnet publish src/MyApp/MyApp.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -o publish
+
+    - name: Upload EXE Artifact
+      uses: actions/upload-artifact@v4
+      with:
+        name: MyWindowsApp
+        path: publish/*.exe # Ищем exe файл в папке publish
+        
