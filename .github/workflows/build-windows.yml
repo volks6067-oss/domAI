@@ -1,8 +1,29 @@
-name: Test
-on: [push]
+name: Build Windows EXE
+
+on:
+  push:
+    branches: [ "main" ]
+  workflow_dispatch: # Позволяет запускать вручную кнопкой
+
 jobs:
-  test:
+  build:
     runs-on: windows-latest
+
     steps:
-      - run: echo "Hello"
-      
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Setup .NET
+      uses: actions/setup-dotnet@v4
+      with:
+        dotnet-version: '8.0.x' # Если у вас .NET 6 или 7, поменяйте цифру
+
+    - name: Publish EXE
+      # ВАЖНО: Замените YourProjectName.csproj на имя вашего файла
+      run: dotnet publish YourProjectName.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -o publish
+
+    - name: Upload EXE
+      uses: actions/upload-artifact@v4
+      with:
+        name: MyWindowsApp
+        path: publish/*.exe
